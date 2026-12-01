@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#081225" />
+  <title>NEXORA AI — Beyond Intelligence. Into Action.</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="NEXORA AI home">
+        <span class="brand-mark">N</span><span>NEXORA <b>AI</b></span>
+      </a>
+      <div class="workspace-label" data-i18n="workspace">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview"><span>◫</span><span data-i18n="overview">Overview</span></button>
+        <button class="nav-item" data-view="chat"><span>✧</span><span data-i18n="aiChat">AI Chat</span></button>
+        <button class="nav-item" data-view="tasks"><span>▤</span><span data-i18n="tasks">Tasks</span></button>
+        <button class="nav-item" data-view="approvals"><span>✓</span><span data-i18n="approvals">Approvals</span><i class="nav-count" id="approvalCount">2</i></button>
+        <button class="nav-item" data-view="memory"><span>◈</span><span data-i18n="memory">Memory</span></button>
+      </nav>
+      <div class="workspace-label admin-label" data-i18n="management">MANAGEMENT</div>
+      <nav class="nav">
+        <button class="nav-item" data-view="admin"><span>⌘</span><span data-i18n="adminPanel">Admin panel</span></button>
+        <button class="nav-item" data-view="settings"><span>⚙</span><span data-i18n="settings">Settings</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-card"><div class="avatar">F</div><div><strong>Founder</strong><small data-i18n="administrator">Administrator</small></div><span class="online-dot"></span></div>
+        <div class="demo-note" data-i18n="demoNotice">Prototype demo · No live actions</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="Open menu">☰</button>
+        <div class="breadcrumb"><span>NEXORA AI</span><span class="crumb-sep">/</span><strong id="pageName">Overview</strong></div>
+        <div class="top-actions">
+          <span class="status-pill"><i></i><span data-i18n="demoMode">Demo mode</span></span>
+          <select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="ro">RO</option></select>
+          <button class="icon-btn" title="Notifications" aria-label="Notifications">♧</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="view active" id="view-overview">
+          <div class="welcome-row">
+            <div><div class="eyebrow" data-i18n="controlCenter">CONTROL CENTER</div><h1 data-i18n="welcome">Welcome back, Founder.</h1><p data-i18n="welcomeSub">Your AI workspace is ready. What should we work on today?</p></div>
+            <button class="primary-btn" data-goto="chat">＋ <span data-i18n="newTask">New task</span></button>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span data-i18n="activeTasks">Active tasks</span><span class="stat-icon blue">▤</span></div><strong>04</strong><small class="muted" data-i18n="acrossProjects">Across all projects</small></article>
+            <article class="stat-card"><div class="stat-top"><span data-i18n="pendingApprovals">Pending approvals</span><span class="stat-icon amber">✓</span></div><strong id="pendingStat">02</strong><small class="muted" data-i18n="awaitingReview">Awaiting your review</small></article>
+            <article class="stat-card"><div class="stat-top"><span data-i18n="memoryItems">Memory items</span><span class="stat-icon violet">◈</span></div><strong>128</strong><small class="muted" data-i18n="savedContext">Saved project context</small></article>
+            <article class="stat-card"><div class="stat-top"><span data-i18n="systemStatus">System status</span><span class="stat-icon green">●</span></div><strong class="status-word" data-i18n="prototype">Prototype</strong><small class="muted" data-i18n="demoEnvironment">Demo environment</small></article>
+          </div>
+          <div class="section-grid">
+            <article class="panel assistant-panel">
+              <div class="panel-heading"><div><div class="eyebrow" data-i18n="yourAssistant">YOUR ASSISTANT</div><h2>NEXORA <span>Core</span></h2></div><span class="sparkle">✧</span></div>
+              <p data-i18n="assistantDescription">I can help you plan work, organize projects, and prepare actions for your approval.</p>
+              <div class="suggestions">
+                <button data-prompt="Create a launch checklist for NEXORA AI">↗ <span data-i18n="launchChecklist">Create a launch checklist</span></button>
+                <button data-prompt="Review my pending tasks and suggest priorities">⌁ <span data-i18n="prioritizeTasks">Prioritize my tasks</span></button>
+              </div>
+              <button class="secondary-btn" data-goto="chat" data-i18n="openAssistant">Open AI assistant →</button>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><div class="eyebrow" data-i18n="needsAttention">NEEDS ATTENTION</div><h2 data-i18n="approvalQueue">Approval queue</h2></div><button class="text-btn" data-goto="approvals" data-i18n="viewAll">View all</button></div>
+              <div id="overviewApprovals" class="compact-list"></div>
+            </article>
+          </div>
+          <article class="panel activity-panel">
+            <div class="panel-heading"><div><div class="eyebrow" data-i18n="recentActivity">RECENT ACTIVITY</div><h2 data-i18n="activity">Activity</h2></div><span class="muted tiny" data-i18n="sampleData">Sample data</span></div>
+            <div class="activity-row"><span class="activity-dot"></span><div><strong data-i18n="activity1">NEXORA Core prepared a project plan</strong><small>Today · 10:42</small></div><span class="tag success" data-i18n="completed">Completed</span></div>
+            <div class="activity-row"><span class="activity-dot amber-dot"></span><div><strong data-i18n="activity2">A new action is waiting for approval</strong><small>Today · 09:18</small></div><span class="tag pending" data-i18n="pending">Pending</span></div>
+            <div class="activity-row"><span class="activity-dot"></span><div><strong data-i18n="activity3">Project memory was updated</strong><small>Yesterday · 16:05</small></div><span class="tag neutral" data-i18n="saved">Saved</span></div>
+          </article>
+        </div>
+
+        <div class="view" id="view-chat">
+          <div class="page-heading"><div class="eyebrow">NEXORA CORE</div><h1 data-i18n="aiWorkspace">AI workspace</h1><p data-i18n="chatSub">Describe an objective. NEXORA will prepare a plan for you.</p></div>
+          <div class="chat-layout panel">
+            <div class="chat-messages" id="chatMessages">
+              <div class="message assistant"><div class="assistant-avatar">N</div><div><strong>NEXORA Core</strong><p data-i18n="chatWelcome">Hello, Founder. I'm ready to help plan your next project. This prototype uses simulated responses and cannot perform live actions.</p></div></div>
+            </div>
+            <div class="chat-compose"><textarea id="chatInput" rows="2" data-i18n-placeholder="messagePlaceholder" placeholder="Tell NEXORA what you want to accomplish..."></textarea><button class="send-btn" id="sendMessage" aria-label="Send message">↑</button></div>
+            <div class="compose-foot" data-i18n="chatDisclaimer">Demo assistant · Responses are simulated · No external actions are executed</div>
+          </div>
+        </div>
+
+        <div class="view" id="view-tasks">
+          <div class="page-heading"><div class="eyebrow">WORKSPACE</div><h1 data-i18n="tasks">Tasks</h1><p data-i18n="tasksSub">A simple view of work in progress.</p></div>
+          <div class="panel"><div class="panel-heading"><h2 data-i18n="projectTasks">Project tasks</h2><span class="tag neutral">4 items</span></div><div class="task-list" id="taskList">
+            <label class="task-row"><input type="checkbox"><span><strong data-i18n="task1">Finalize product requirements</strong><small>NEXORA AI · High priority</small></span><span class="tag progress" data-i18n="inProgress">In progress</span></label>
+            <label class="task-row"><input type="checkbox"><span><strong data-i18n="task2">Create interface prototype</strong><small>NEXORA AI · High priority</small></span><span class="tag progress" data-i18n="inProgress">In progress</span></label>
+            <label class="task-row"><input type="checkbox"><span><strong data-i18n="task3">Review security model</strong><small>NEXORA AI · Medium priority</small></span><span class="tag pending" data-i18n="planned">Planned</span></label>
+            <label class="task-row"><input type="checkbox"><span><strong data-i18n="task4">Prepare first user test</strong><small>NEXORA AI · Medium priority</small></span><span class="tag pending" data-i18n="planned">Planned</span></label>
+          </div></div>
+        </div>
+
+        <div class="view" id="view-approvals">
+          <div class="page-heading"><div class="eyebrow">HUMAN CONTROL</div><h1 data-i18n="approvals">Approvals</h1><p data-i18n="approvalsSub">Review proposed actions before they can proceed.</p></div>
+          <div class="notice"><span>ⓘ</span><span data-i18n="approvalNotice">This is a visual demo. Approve and reject buttons only change sample data; no real-world action is performed.</span></div>
+          <div class="approval-list" id="approvalList"></div>
+        </div>
+
+        <div class="view" id="view-memory">
+          <div class="page-heading"><div class="eyebrow">PROJECT CONTEXT</div><h1 data-i18n="memory">Memory</h1><p data-i18n="memorySub">Example of the context NEXORA could retain with your permission.</p></div>
+          <div class="memory-grid">
+            <article class="panel memory-card"><span class="memory-icon">⌂</span><h3 data-i18n="companyMemory">Company profile</h3><p data-i18n="companyMemoryText">NEXORA AI is an early-stage AI product initiative focused on a controlled autonomous agent.</p><small data-i18n="sampleMemory">Example memory · Not stored on a server</small></article>
+            <article class="panel memory-card"><span class="memory-icon">◎</span><h3 data-i18n="founderPreferences">Founder preferences</h3><p data-i18n="founderPreferencesText">Romanian and English interface. Human approval required for important actions.</p><small data-i18n="sampleMemory">Example memory · Not stored on a server</small></article>
+          </div>
+        </div>
+
+        <div class="view" id="view-admin">
+          <div class="page-heading"><div class="eyebrow">MANAGEMENT</div><h1 data-i18n="adminPanel">Admin panel</h1><p data-i18n="adminSub">Administrative controls shown for prototype demonstration.</p></div>
+          <div class="notice warning"><span>⚠</span><span data-i18n="adminNotice">Admin controls are visual only. Real roles and permissions must be enforced by a secure backend before launch.</span></div>
+          <div class="stats-grid two"><article class="stat-card"><div class="stat-top"><span data-i18n="workspaceUsers">Workspace users</span><span class="stat-icon blue">♙</span></div><strong>01</strong><small class="muted" data-i18n="demoAccounts">Demo account</small></article><article class="stat-card"><div class="stat-top"><span data-i18n="role">Role</span><span class="stat-icon violet">⌘</span></div><strong class="status-word">Admin</strong><small class="muted" data-i18n="demoRole">Demonstration role</small></article></div>
+          <article class="panel"><div class="panel-heading"><h2 data-i18n="securityChecklist">Launch security checklist</h2></div><div class="check-row">✓ <span data-i18n="check1">Server-side authorization for every protected action</span></div><div class="check-row">✓ <span data-i18n="check2">Secure authentication and account recovery</span></div><div class="check-row">✓ <span data-i18n="check3">Audit log for approvals and executed actions</span></div><div class="check-row">✓ <span data-i18n="check4">Secrets stored only in server environment variables</span></div></article>
+        </div>
+
+        <div class="view" id="view-settings">
+          <div class="page-heading"><div class="eyebrow">PREFERENCES</div><h1 data-i18n="settings">Settings</h1><p data-i18n="settingsSub">Choose how the prototype appears.</p></div>
+          <article class="panel settings-panel"><div><h3 data-i18n="language">Language</h3><p data-i18n="languageSub">Choose your preferred interface language.</p></div><select id="languageSelect2"><option value="en">English</option><option value="ro">Română</option></select></article>
+          <article class="panel settings-panel"><div><h3 data-i18n="safetyMode">Human approval mode</h3><p data-i18n="safetyModeSub">Important actions must be reviewed by a person.</p></div><span class="tag success" data-i18n="alwaysOn">Always on</span></article>
+        </div>
+        <footer class="footer"><span>© 2026 NEXORA AI</span><span data-i18n="footerNote">Prototype V1.0 · Built for validation, not production use</span></footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
