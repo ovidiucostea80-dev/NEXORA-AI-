@@ -8,7 +8,40 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <section class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="#" aria-label="NEXORA AI">
+        <span class="brand-mark">N</span><span>NEXORA <b>AI</b></span>
+      </a>
+      <div class="eyebrow" data-auth-eyebrow>SECURE WORKSPACE</div>
+      <h1 id="authTitle">Welcome to NEXORA AI</h1>
+      <p class="auth-subtitle" id="authSubtitle">Sign in to access your workspace.</p>
+      <form id="authForm">
+        <label id="nameField" class="auth-field" hidden>
+          <span>Full name</span>
+          <input id="authName" type="text" autocomplete="name" placeholder="Your name" />
+        </label>
+        <label class="auth-field">
+          <span>Email</span>
+          <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com" />
+        </label>
+        <label class="auth-field">
+          <span>Password</span>
+          <input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters" />
+        </label>
+        <button class="primary-btn auth-submit" id="authSubmit" type="submit">Sign in</button>
+      </form>
+      <p class="auth-feedback" id="authFeedback" role="status" aria-live="polite"></p>
+      <button class="auth-switch" id="authSwitch" type="button">Create an account</button>
+      <div class="auth-language">
+        <button type="button" class="auth-lang active" data-auth-lang="en">English</button>
+        <span>·</span>
+        <button type="button" class="auth-lang" data-auth-lang="ro">Română</button>
+      </div>
+      <p class="auth-footnote">NEXORA AI · Your workspace, under your control.</p>
+    </div>
+  </section>
+  <div class="app-shell" id="appShell" hidden>
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="NEXORA AI home">
         <span class="brand-mark">N</span><span>NEXORA <b>AI</b></span>
@@ -39,7 +72,7 @@
         <div class="top-actions">
           <span class="status-pill"><i></i><span data-i18n="demoMode">Demo mode</span></span>
           <select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="ro">RO</option></select>
-          <button class="icon-btn" title="Notifications" aria-label="Notifications">♧</button>
+          <button class="icon-btn" id="logoutButton" title="Sign out" aria-label="Sign out">↪</button>
         </div>
       </header>
 
@@ -130,6 +163,8 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

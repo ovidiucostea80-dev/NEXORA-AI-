@@ -11,7 +11,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function t(key){return translations[lang][key]||key}
 function setLanguage(next){lang=next;document.documentElement.lang=lang;$$("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(translations[lang][k])el.textContent=t(k)});$$("[data-i18n-placeholder]").forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));$("#languageSelect").value=lang;$("#languageSelect2").value=lang;renderApprovals();$("#pageName").textContent=t($("#pageName").dataset.key||"overview")}
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300)}
-function goto(view){$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#pageName").dataset.key=view==="overview"?"overview":view==="chat"?"aiChat":view;$("#pageName").textContent=t($("#pageName").dataset.key);$("#sidebar").classList.remove("open");window.scrollTo(0,0)}
+function goto(view){if(view==="admin" && window.NEXORA_ROLE!=="admin"){toast(lang==="ro"?"Acces rezervat administratorului.":"Administrator access only.");return;}$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#pageName").dataset.key=view==="overview"?"overview":view==="chat"?"aiChat":view;$("#pageName").textContent=t($("#pageName").dataset.key);$("#sidebar").classList.remove("open");window.scrollTo(0,0)}
 $$(".nav-item").forEach(b=>b.addEventListener("click",()=>goto(b.dataset.view)));
 $$("[data-goto]").forEach(b=>b.addEventListener("click",()=>goto(b.dataset.goto)));
 $("#menuToggle").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
@@ -31,3 +31,172 @@ $("#sendMessage").addEventListener("click",sendMessage);$("#chatInput").addEvent
 $$("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{goto("chat");$("#chatInput").value=b.dataset.prompt;$("#chatInput").focus()}));
 $$(".task-row input").forEach(c=>c.addEventListener("change",()=>toast(lang==="ro"?"Stare demonstrativă actualizată.":"Demo task state updated.")));
 setLanguage("en");renderApprovals();
+
+
+/* NEXORA AI — Supabase authentication bootstrap.
+   The publishable key is intended for browser use; database access must remain protected by RLS. */
+(function initNexoraAuth(){
+  const gate = document.getElementById("authGate");
+  const shell = document.getElementById("appShell");
+  const form = document.getElementById("authForm");
+  const title = document.getElementById("authTitle");
+  const subtitle = document.getElementById("authSubtitle");
+  const submit = document.getElementById("authSubmit");
+  const switchButton = document.getElementById("authSwitch");
+  const feedback = document.getElementById("authFeedback");
+  const nameField = document.getElementById("nameField");
+  const nameInput = document.getElementById("authName");
+  const emailInput = document.getElementById("authEmail");
+  const passwordInput = document.getElementById("authPassword");
+  const logoutButton = document.getElementById("logoutButton");
+  let mode = "signin";
+  let authLang = "en";
+  let supabaseClient = null;
+
+  const copy = {
+    en: {
+      signin:"Sign in", signup:"Create account", welcome:"Welcome to NEXORA AI",
+      signinSub:"Sign in to access your workspace.", signupSub:"Create your personal NEXORA AI account.",
+      switchSignup:"Create an account", switchSignin:"Already have an account? Sign in",
+      name:"Full name", email:"Email", password:"Password", wait:"Please wait…",
+      missing:"Supabase configuration is missing. Check supabase-config.js.",
+      invalid:"Enter a valid email and a password with at least 8 characters.",
+      signed:"Signed in successfully.", registered:"Account created. Check your email to confirm the address, then sign in.",
+      signout:"You have been signed out.", profile:"Your account is ready.",
+      generic:"Something went wrong. Please try again.",
+      logout:"Sign out", configError:"Supabase could not be initialized. Check the project URL and publishable key."
+    },
+    ro: {
+      signin:"Autentificare", signup:"Creează cont", welcome:"Bine ai venit la NEXORA AI",
+      signinSub:"Autentifică-te pentru a intra în spațiul tău de lucru.", signupSub:"Creează-ți contul personal NEXORA AI.",
+      switchSignup:"Creează un cont", switchSignin:"Ai deja cont? Autentifică-te",
+      name:"Nume complet", email:"E-mail", password:"Parolă", wait:"Te rugăm să aștepți…",
+      missing:"Configurația Supabase lipsește. Verifică fișierul supabase-config.js.",
+      invalid:"Introdu un e-mail valid și o parolă de cel puțin 8 caractere.",
+      signed:"Autentificare reușită.", registered:"Cont creat. Verifică e-mailul pentru confirmare, apoi autentifică-te.",
+      signout:"Ai ieșit din cont.", profile:"Contul tău este pregătit.",
+      generic:"A apărut o problemă. Încearcă din nou.",
+      logout:"Deconectare", configError:"Supabase nu a putut fi inițializat. Verifică URL-ul și cheia publică."
+    }
+  };
+  function tr(key){return copy[authLang][key] || key;}
+  function showFeedback(message, isError=false){
+    feedback.textContent = message || "";
+    feedback.classList.toggle("error", !!isError);
+  }
+  function renderAuth(){
+    title.textContent = tr("welcome");
+    subtitle.textContent = tr(mode==="signin" ? "signinSub" : "signupSub");
+    submit.textContent = tr(mode==="signin" ? "signin" : "signup");
+    switchButton.textContent = tr(mode==="signin" ? "switchSignup" : "switchSignin");
+    nameField.hidden = mode !== "signup";
+    nameInput.required = mode === "signup";
+    document.querySelectorAll("[data-auth-lang]").forEach(b=>b.classList.toggle("active",b.dataset.authLang===authLang));
+    document.querySelectorAll(".auth-field span").forEach((el,i)=>el.textContent=tr(["name","email","password"][i]));
+    passwordInput.autocomplete = mode === "signin" ? "current-password" : "new-password";
+  }
+  function showSignedOut(){
+    shell.hidden = true;
+    gate.hidden = false;
+    window.NEXORA_ROLE = "user";
+    renderAuth();
+  }
+  async function showSignedIn(user){
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("id,email,full_name,role")
+      .eq("id", user.id)
+      .maybeSingle();
+    if(error){
+      showFeedback(authLang==="ro" ? "Autentificare reușită, dar profilul nu a putut fi citit. Verifică politicile RLS." : "Signed in, but the profile could not be loaded. Check the RLS policies.", true);
+      return;
+    }
+    const role = data && data.role === "admin" ? "admin" : "user";
+    window.NEXORA_ROLE = role;
+    const adminNav = document.querySelector('.nav-item[data-view="admin"]');
+    if(adminNav) adminNav.hidden = role !== "admin";
+    const userCard = document.querySelector(".user-card");
+    if(userCard){
+      const label = userCard.querySelector("strong");
+      const sub = userCard.querySelector("small");
+      if(label) label.textContent = (data && data.full_name) || user.email || "NEXORA user";
+      if(sub) sub.textContent = role === "admin" ? "Administrator" : "User";
+      const avatar = userCard.querySelector(".avatar");
+      if(avatar) avatar.textContent = ((data && data.full_name) || user.email || "N").trim().charAt(0).toUpperCase();
+    }
+    gate.hidden = true;
+    shell.hidden = false;
+    showFeedback("");
+  }
+
+  const projectUrl = (typeof SUPABASE_URL !== "undefined") ? SUPABASE_URL : "";
+  const publishableKey = (typeof SUPABASE_PUBLISHABLE_KEY !== "undefined") ? SUPABASE_PUBLISHABLE_KEY : "";
+  if(!window.supabase || !projectUrl || !publishableKey || publishableKey.includes("ADAUGA_CHEIA")){
+    showSignedOut();
+    showFeedback(tr("missing"), true);
+    form.addEventListener("submit",e=>e.preventDefault());
+    return;
+  }
+  try {
+    supabaseClient = window.supabase.createClient(projectUrl, publishableKey);
+  } catch(e) {
+    showSignedOut();
+    showFeedback(tr("configError"), true);
+    return;
+  }
+
+  switchButton.addEventListener("click",()=>{
+    mode = mode === "signin" ? "signup" : "signin";
+    showFeedback("");
+    renderAuth();
+  });
+  document.querySelectorAll("[data-auth-lang]").forEach(b=>b.addEventListener("click",()=>{
+    authLang = b.dataset.authLang;
+    renderAuth();
+  }));
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if(!email || password.length < 8){showFeedback(tr("invalid"),true);return;}
+    submit.disabled = true;
+    submit.textContent = tr("wait");
+    showFeedback("");
+    try {
+      if(mode === "signup"){
+        const { data, error } = await supabaseClient.auth.signUp({
+          email, password,
+          options:{ data:{ full_name:nameInput.value.trim() } }
+        });
+        if(error) throw error;
+        if(data.session && data.user) await showSignedIn(data.user);
+        else showFeedback(tr("registered"));
+      } else {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({email,password});
+        if(error) throw error;
+        if(data.user) await showSignedIn(data.user);
+        showFeedback(tr("signed"));
+      }
+    } catch(err) {
+      showFeedback(err && err.message ? err.message : tr("generic"),true);
+    } finally {
+      submit.disabled = false;
+      renderAuth();
+    }
+  });
+  logoutButton.addEventListener("click",async()=>{
+    const { error } = await supabaseClient.auth.signOut();
+    if(error) toast(error.message);
+    else { showSignedOut(); showFeedback(tr("signout")); }
+  });
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    if(session && session.user) showSignedIn(session.user);
+    else showSignedOut();
+  });
+  renderAuth();
+  supabaseClient.auth.getSession().then(({data,error})=>{
+    if(error){showSignedOut();showFeedback(error.message,true);return;}
+    if(data.session && data.session.user) showSignedIn(data.session.user);
+    else showSignedOut();
+  });
+})();
